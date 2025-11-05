@@ -1,18 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fakeinator 🔮</title>
+  <title>Fakeinator 🤖</title>
   <style>
     body {
       font-family: "Comic Sans MS", sans-serif;
-      background: radial-gradient(circle at center, #1b0034, #0a0014);
-      color: #fff;
+      background: radial-gradient(circle at center, #0b0049, #000031);
+      color: white;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: center;
+      align-items: center;
       height: 100vh;
       margin: 0;
       text-align: center;
@@ -21,127 +21,181 @@
 
     h1 {
       font-size: 3em;
-      text-shadow: 0 0 20px #ff00ff, 0 0 40px #00ffff;
+      text-shadow: 0 0 20px #00ffff;
       animation: glow 2s infinite alternate;
     }
 
     @keyframes glow {
-      from { text-shadow: 0 0 20px #ff00ff; }
-      to { text-shadow: 0 0 40px #00ffff; }
+      from { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff; }
+      to { text-shadow: 0 0 30px #00ffcc, 0 0 50px #00ffff; }
+    }
+
+    #main {
+      display: none;
+      flex-direction: column;
+      align-items: center;
     }
 
     input {
-      padding: 10px 20px;
       font-size: 1.2em;
-      border-radius: 8px;
+      padding: 10px;
       border: none;
+      border-radius: 5px;
       outline: none;
-      margin: 20px 0;
       text-align: center;
+      width: 200px;
+      margin-top: 20px;
     }
 
     button {
-      background: linear-gradient(90deg, #ff00ff, #00ffff);
-      color: white;
-      font-size: 1.2em;
-      border: none;
-      border-radius: 8px;
+      margin-top: 15px;
       padding: 10px 20px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 5px;
+      background-color: #00ffff;
+      color: #000;
       cursor: pointer;
-      transition: 0.3s;
-      box-shadow: 0 0 10px #ff00ff;
+      transition: 0.2s;
     }
 
     button:hover {
-      transform: scale(1.08);
-      box-shadow: 0 0 20px #00ffff;
+      background-color: #00bfbf;
+      transform: scale(1.05);
     }
 
-    .result {
+    #output {
+      margin-top: 40px;
       font-size: 1.6em;
-      margin-top: 30px;
       opacity: 0;
-      transition: opacity 0.8s ease;
+      transition: opacity 1s;
     }
 
-    .visible {
-      opacity: 1;
-    }
-
-    .thinking {
-      font-size: 1.3em;
-      color: #aaa;
-      animation: blink 1s infinite alternate;
+    .loading {
+      margin-top: 30px;
+      font-size: 1.4em;
+      color: #ff00ff;
+      display: none;
+      animation: blink 1s infinite;
     }
 
     @keyframes blink {
-      from { opacity: 0.5; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Startanimation */
+    #startup {
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
       to { opacity: 1; }
     }
 
-    /* Scan-Licht-Effekt */
     .scanner {
+      margin-top: 40px;
+      width: 200px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scanner::before {
+      content: "";
       position: absolute;
-      top: -100%;
-      left: 0;
-      width: 100%;
-      height: 200%;
-      background: linear-gradient(180deg, transparent, rgba(0,255,255,0.3), transparent);
-      animation: scan 2.5s linear;
+      left: -50px;
+      top: 0;
+      height: 100%;
+      width: 50px;
+      background: #00ffff;
+      animation: scan 1.5s infinite;
     }
 
     @keyframes scan {
-      0% { transform: translateY(-100%); }
-      100% { transform: translateY(100%); }
+      0% { left: -50px; }
+      100% { left: 200px; }
     }
   </style>
 </head>
 <body>
-  <h1>🤯 Der Fakeinator 2.0 🤯</h1>
-  <p>Gib ein Wort oder eine Zahl ein – und der Fakeinator liest deine Gedanken 😈</p>
-  <input id="userInput" type="text" placeholder="Schreib was..." />
-  <button onclick="readMind()">Lass den Fakeinator wirken!</button>
+  <div id="startup">
+    <h1>🧠 Fakeinator v1.0 Booting...</h1>
+    <p id="bootText">Initialisiere Gehirnwellen-Scanner...</p>
+    <div class="scanner"></div>
+  </div>
 
-  <div id="output" class="result"></div>
+  <div id="main">
+    <h1>🔮 Der Fakeinator 🔮</h1>
+    <p>Gib ein Wort oder eine Zahl ein – der Fakeinator wird „deine Gedanken lesen“ 🧠</p>
 
-  <audio id="scanSound" src="https://cdn.pixabay.com/download/audio/2022/03/09/audio_b4a27a03cb.mp3?filename=scan-sound-14683.mp3"></audio>
-  <audio id="revealSound" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_2a9dd1a2ad.mp3?filename=success-1-6297.mp3"></audio>
+    <input type="text" id="inputValue" placeholder="z. B. Pizza 🍕">
+    <button onclick="readMind()">Gedanken scannen 🌀</button>
+
+    <div class="loading" id="loading">Fakeinator denkt nach...</div>
+    <div id="output"></div>
+  </div>
+
+  <audio id="bootSound" src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_1b6f4a94d5.mp3?filename=futuristic-startup-sound-120667.mp3"></audio>
 
   <script>
-    function readMind() {
-      const input = document.getElementById("userInput").value.trim();
-      const output = document.getElementById("output");
-      const scanSound = document.getElementById("scanSound");
-      const revealSound = document.getElementById("revealSound");
+    const bootText = document.getElementById("bootText");
+    const startup = document.getElementById("startup");
+    const main = document.getElementById("main");
+    const bootSound = document.getElementById("bootSound");
 
-      if (input === "") {
-        output.textContent = "Gib mir was zum Lesen, du Gedankenloser 😜";
-        output.classList.add("visible");
+    const bootSteps = [
+      "Initialisiere Gehirnwellen-Scanner...",
+      "Synchronisiere Fake-Module...",
+      "Kalibriere Unsinn-Algorithmus...",
+      "Verbinde mit 5G-Gedankenstrom...",
+      "Start erfolgreich! ✅"
+    ];
+
+    let step = 0;
+
+    function nextBootStep() {
+      if (step < bootSteps.length) {
+        bootText.textContent = bootSteps[step];
+        step++;
+        setTimeout(nextBootStep, 1200);
+      } else {
+        setTimeout(() => {
+          startup.style.display = "none";
+          main.style.display = "flex";
+        }, 800);
+      }
+    }
+
+    // Startanimation abspielen
+    window.onload = () => {
+      bootSound.play().catch(() => {});
+      nextBootStep();
+    };
+
+    function readMind() {
+      const input = document.getElementById("inputValue").value.trim();
+      const output = document.getElementById("output");
+      const loading = document.getElementById("loading");
+
+      if (!input) {
+        output.innerHTML = "😅 Du musst schon an *etwas* denken!";
+        output.style.opacity = 1;
         return;
       }
 
-      // "Thinking"-Text
-      output.classList.remove("visible");
-      output.innerHTML = `<span class="thinking">Der Fakeinator konzentriert sich... 🔮</span>`;
+      output.style.opacity = 0;
+      loading.style.display = "block";
+      output.innerHTML = "";
 
-      // Scanner-Effekt starten
-      const scanner = document.createElement("div");
-      scanner.classList.add("scanner");
-      document.body.appendChild(scanner);
-
-      // Sound starten
-      scanSound.currentTime = 0;
-      scanSound.play();
-
-      // Nach 2.5 Sekunden Enthüllung
       setTimeout(() => {
-        document.body.removeChild(scanner);
-        output.innerHTML = `Du hast an <b>${input}</b> gedacht, stimmt’s?! 😏`;
-        output.classList.add("visible");
-
-        // Reveal-Sound abspielen
-        revealSound.play();
-      }, 2500);
+        loading.style.display = "none";
+        output.innerHTML = `🔮 Der Fakeinator sagt: <b>${input}</b> 😏`;
+        output.style.opacity = 1;
+      }, 3000);
     }
   </script>
 </body>
